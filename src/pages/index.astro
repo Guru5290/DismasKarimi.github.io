@@ -13,7 +13,7 @@ const notes=['From G-code to a welding arc','What can a robot see on the move?']
 ---
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Dismas Karimi — Data-driven Engineer</title><meta name="description" content="Robotics, industrial automation and machine learning projects by Dismas Karimi."/></head>
+<link rel="icon" href={base+"dk.svg"}/><title>Dismas Karimi — Data-driven Engineer</title><meta name="description" content="Robotics, industrial automation and machine learning projects by Dismas Karimi."/></head>
 <body id="home">
 <header><div class="wrap flex items-center justify-between">
 <a href="#home" class="logo">DK<span>.</span></a>
@@ -45,9 +45,9 @@ const notes=['From G-code to a welding arc','What can a robot see on the move?']
 <button class="circle close" aria-label="Close"><X/></button>
 <div class="gallery">{p.media.map(f=>f.video?<video controls playsinline preload="metadata" aria-label={f.name} src={f.url}/>:<img loading="lazy" src={f.url} alt={f.name}/>)}</div>
 <div class="p-6 md:p-9">
-{p.media.length>1&&<div class="flex items-center justify-between mb-6"><button class="step" aria-label="Previous media"><ArrowLeft/></button><output aria-live="polite">1 / {p.media.length}</output><button class="step" aria-label="Next media"><ArrowRight/></button></div>}
+<div hidden={p.media.length<2} class="pager flex items-center justify-between mb-6"><button class="step" aria-label="Previous media"><ArrowLeft/></button><output aria-live="polite">1 / {p.media.length}</output><button class="step" aria-label="Next media"><ArrowRight/></button></div>
 <div class="label">{p.area}</div><h2>{p.title}</h2><p>{p.intro}</p><p>{p.role}</p><strong>{p.stack}</strong>
-<div class="flex gap-3 flex-wrap mt-5">{p.repo&&<a class="btn dark" href={'https://github.com/'+p.repo}>Source code <ArrowUpRight/></a>}{p.demo&&<a class="btn" href={p.demo}><Play/>Watch demo</a>}{p.docs.map(f=><a class="btn" href={f.url}><FileText/>{f.name}</a>)}</div>
+<div class="resources flex gap-3 flex-wrap mt-5">{p.repo&&<a class="btn dark" href={'https://github.com/'+p.repo}>Source code <ArrowUpRight/></a>}{p.demo&&<a class="btn" href={p.demo}><Play/>Watch demo</a>}{p.docs.map(f=><a class="btn" href={f.url}><FileText/>{f.name}</a>)}</div>
 </div></div></dialog>)}
 <script src="../ui.js"></script>
 </body></html>

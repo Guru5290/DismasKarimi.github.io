@@ -26,6 +26,7 @@ document.querySelectorAll('dialog').forEach(d=>{
  if(items.length>1)d.querySelector('output').textContent=(index+1)+' / '+items.length
  }
  show(0)
+ d.addEventListener("mediaadded",()=>{items.splice(0,items.length,...gallery.children);d.querySelector(".pager").hidden=items.length<2;show(0)})
  swipe(gallery,show)
  d.querySelectorAll('.step').forEach((el,i)=>el.onclick=()=>show(i?1:-1))
  d.onkeydown=e=>{if(e.target.tagName!=='VIDEO'&&['ArrowRight','ArrowLeft'].includes(e.key))show(e.key==='ArrowRight'?1:-1)}
@@ -38,3 +39,34 @@ $('nav').onclick=()=>{$('nav').classList.remove('open');$('#menu').setAttribute(
 function active(){document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('current',a.hash===(location.hash||'#home')))}
 active()
 window.addEventListener('hashchange',active)
+
+// GitHub Pages generates the manifest from the upload directories at publish time.
+const root=new URL('./',location.href)
+fetch(new URL('uploads.json',root)).then(r=>r.json()).then(paths=>{
+ const changed=new Set()
+ for(const path of paths){
+  const match=/^\/uploads\/(waam|amr|chess)\/([^/]+)\.(\w+)$/i.exec(path)
+  if(!match)continue
+  const [,id,stem,ext]=match,dialog=document.getElementById(id)
+  if(!dialog)continue
+  const url=new URL(path.slice(1).split('/').map(encodeURIComponent).join('/'),root)
+  const label=stem.replace(/[-_]/g,' ')
+  if(/^(pdf|docx?|pptx?|xlsx?|txt|md|zip)$/i.test(ext)){
+   const link=document.createElement('a')
+   link.href=url.href
+   link.textContent=label+' · '+ext.toUpperCase()
+   link.className='btn'
+   dialog.querySelector('.resources').append(link)
+  }else if(/^(jpg|jpeg|webp|avif|png|gif|mp4|webm|m4v)$/i.test(ext)){
+   const video=/^(mp4|webm|m4v)$/i.test(ext)
+   const item=document.createElement(video?'video':'img')
+   item.hidden=true
+   if(video){item.controls=true;item.playsInline=true;item.preload='metadata';item.setAttribute('aria-label',label)}
+   else{item.alt=label;item.loading='lazy'}
+   item.src=url.href
+   dialog.querySelector('.gallery').append(item)
+   changed.add(dialog)
+  }
+ }
+ changed.forEach(d=>d.dispatchEvent(new Event('mediaadded')))
+}).catch(()=>console.info('Using bundled project files'))
