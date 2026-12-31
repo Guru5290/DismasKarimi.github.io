@@ -1,0 +1,29 @@
+Options -Indexes
+DirectoryIndex index.html index.php
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Keep HTTPS canonical. cPanel AutoSSL should be active first.
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+  # API front controller.
+  RewriteRule ^api/?$ api/index.php [QSA,L]
+  RewriteRule ^api/(.*)$ api/index.php [QSA,L]
+
+  # Database-backed SEO pages. The Astro index pages remain static.
+  RewriteRule ^projects/([a-z0-9-]+)/?$ api/render.php?type=project&slug=$1 [QSA,L]
+  RewriteRule ^blog/([a-z0-9-]+)/?$ api/render.php?type=post&slug=$1 [QSA,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>
+
+<FilesMatch "(^\.|composer\.(json|lock)|config\.php|\.env)">
+  Require all denied
+</FilesMatch>
