@@ -47,7 +47,7 @@ try {
     $description = htmlspecialchars($descriptionRaw, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     $cover = htmlspecialchars((string)($item['cover_image'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     $date = htmlspecialchars((string)$item['published_at'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-    $email = 'info@dismaskarimi.com';
+    $email = (string)(Api::$config['app']['public_email'] ?? 'info@dismaskarimi.com');
     $cal = htmlspecialchars((string)(Api::$config['app']['calcom_url'] ?? 'https://cal.com/REPLACE-WITH-YOUR-HANDLE/consultation'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
     $approved = [];
@@ -81,6 +81,7 @@ try {
 <meta property="og:url" content="<?= htmlspecialchars($canonical, ENT_QUOTES, 'UTF-8') ?>">
 <?php if ($cover !== ''): ?><meta property="og:image" content="<?= $base . htmlspecialchars($cover, ENT_QUOTES, 'UTF-8') ?>"><?php endif; ?>
 <meta name="author" content="Dismas Karimi">
+<meta name="email" content="<?= htmlspecialchars($email, ENT_QUOTES, 'UTF-8') ?>">
 <style>
 :root{--blue:#2257ee;--ink:#11192b;--muted:#505d74;--line:#dde2eb;--paper:#fafbfe}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:500 16px/1.75 Manrope,system-ui,sans-serif}
@@ -160,7 +161,7 @@ const form=document.getElementById('commentForm');if(form)form.addEventListener(
 </script>
 <?php endif; ?>
 </main>
-<footer><div class="wrap"><span>© <?= gmdate('Y') ?> Dismas Karimi</span><a href="mailto:info@dismaskarimi.com">info@dismaskarimi.com</a></div></footer>
+<footer><div class="wrap"><span>© <?= gmdate('Y') ?> Dismas Karimi</span><a href="mailto:<?= htmlspecialchars($email, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($email, ENT_QUOTES, 'UTF-8') ?></a></div></footer>
 </body>
 </html>
 <?php

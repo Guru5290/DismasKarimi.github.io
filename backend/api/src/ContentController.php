@@ -160,7 +160,7 @@ final class ContentController
             'body_markdown' => Api::text($data['body_markdown'] ?? null, 'Article content', 1500000, true),
             'category' => Api::text($data['category'] ?? null, 'Category', 120),
             'tags_json' => json_encode($tags, JSON_UNESCAPED_UNICODE),
-            'cover_image' => Api::text($data['cover_image'] ?? null, 'Cover image', 512),
+            'cover_image' => Api::uploadPath($data['cover_image'] ?? null, 'Cover image'),
             'status' => $status,
             'comments_enabled' => !empty($data['comments_enabled']) ? 1 : 0,
             'published_at' => $status === 'published' ? gmdate('Y-m-d H:i:s') : null,

@@ -14,6 +14,7 @@ return [
     ],
     'app' => [
         'base_url' => 'https://dismaskarimi.com',
+        'public_email' => 'info@dismaskarimi.com',
         'hmac_key' => 'GENERATE_A_LONG_RANDOM_SECRET_OUTSIDE_GIT',
         'session_name' => 'dk_portfolio_session',
         'calcom_url' => 'https://cal.com/REPLACE-WITH-YOUR-HANDLE/consultation',

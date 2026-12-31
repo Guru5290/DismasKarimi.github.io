@@ -1,0 +1,55 @@
+name: Validate Truehost migration
+
+on:
+  push:
+    branches: [truehost-migration]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: truehost-migration-validation
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out migration branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install frontend packages
+        run: npm ci
+
+      - name: Build Astro site
+        run: npm run build
+
+      - name: Set up PHP and Composer
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: curl, fileinfo, mbstring, pdo, pdo_mysql
+          tools: composer:v2
+          coverage: none
+
+      - name: Validate PHP syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          find backend/api backend/bin -type f -name '*.php' -print0 | while IFS= read -r -d '' file; do
+            php -l "$file"
+          done
+
+      - name: Validate Composer dependencies
+        working-directory: backend
+        run: |
+          composer validate --no-check-publish
+          composer update --no-dev --prefer-dist --optimize-autoloader --no-interaction

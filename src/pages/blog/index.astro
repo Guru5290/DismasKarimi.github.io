@@ -2,6 +2,7 @@
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import { articles } from '../../blog';
+import { SITE_CONFIG } from '../../lib/site';
 import '../../style.css';
 ---
 <!doctype html>
@@ -11,7 +12,9 @@ import '../../style.css';
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Engineering Notes — Dismas Karimi</title>
   <meta name="description" content="Technical writing on robotics, industrial automation, computer vision and engineering integration." />
-  <link rel="canonical" href="https://dismaskarimi.com/blog/" />
+  <link rel="canonical" href={SITE_CONFIG.domain + "/blog/"} />
+  <meta name="author" content={SITE_CONFIG.name} />
+  <meta name="email" content={SITE_CONFIG.email} />
   <link rel="icon" href="/dk.svg" />
 </head>
 <body>

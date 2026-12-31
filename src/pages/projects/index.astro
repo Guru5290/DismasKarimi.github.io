@@ -2,6 +2,7 @@
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import { projects } from '../../work';
+import { SITE_CONFIG } from '../../lib/site';
 import '../../style.css';
 ---
 <!doctype html>
@@ -11,7 +12,9 @@ import '../../style.css';
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Accomplished Projects — Dismas Karimi</title>
   <meta name="description" content="Engineering case studies in robotic manufacturing, autonomous robotics and computer vision by Dismas Karimi." />
-  <link rel="canonical" href="https://dismaskarimi.com/projects/" />
+  <link rel="canonical" href={SITE_CONFIG.domain + "/projects/"} />
+  <meta name="author" content={SITE_CONFIG.name} />
+  <meta name="email" content={SITE_CONFIG.email} />
   <link rel="icon" href="/dk.svg" />
 </head>
 <body>

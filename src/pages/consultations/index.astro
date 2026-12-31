@@ -2,6 +2,7 @@
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import CalEmbed from '../../components/CalEmbed.astro';
+import { SITE_CONFIG } from '../../lib/site';
 import '../../style.css';
 ---
 <!doctype html>
@@ -11,7 +12,9 @@ import '../../style.css';
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Consultations — Dismas Karimi</title>
   <meta name="description" content="Schedule an engineering consultation with Dismas Karimi." />
-  <link rel="canonical" href="https://dismaskarimi.com/consultations/" />
+  <link rel="canonical" href={SITE_CONFIG.domain + "/consultations/"} />
+  <meta name="author" content={SITE_CONFIG.name} />
+  <meta name="email" content={SITE_CONFIG.email} />
   <link rel="icon" href="/dk.svg" />
 </head>
 <body>

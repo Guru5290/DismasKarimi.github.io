@@ -5,6 +5,7 @@ import ProjectCard from '../components/ProjectCard.astro';
 import BookingCTA from '../components/BookingCTA.astro';
 import { projects } from '../work';
 import { articles } from '../blog';
+import { SITE_CONFIG } from '../lib/site';
 import '../style.css';
 ---
 <!doctype html>
@@ -14,12 +15,13 @@ import '../style.css';
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Dismas Karimi — Engineering Portfolio</title>
     <meta name="description" content="Engineering portfolio of Dismas Karimi: robotics, industrial automation, computer vision and manufacturing systems." />
-    <meta name="author" content="Dismas Karimi" />
+    <meta name="author" content={SITE_CONFIG.name} />
+    <meta name="email" content={SITE_CONFIG.email} />
     <meta name="theme-color" content="#fafbfe" />
     <link rel="icon" href="/dk.svg" />
     <meta property="og:title" content="Dismas Karimi — Engineering Portfolio" />
     <meta property="og:description" content="Robotics, industrial automation, computer vision and manufacturing systems." />
-    <meta property="og:url" content="https://dismaskarimi.com/" />
+    <meta property="og:url" content={SITE_CONFIG.domain + "/"} />
   </head>
   <body>
     <Header />
