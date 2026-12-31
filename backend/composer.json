@@ -7,7 +7,8 @@
     "ext-pdo": "*",
     "ext-pdo_mysql": "*",
     "ext-fileinfo": "*",
-    "league/commonmark": "^2.6"
+    "league/commonmark": "^2.6",
+    "ext-mbstring": "*"
   },
   "config": {
     "optimize-autoloader": true,
