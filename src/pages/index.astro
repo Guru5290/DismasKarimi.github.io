@@ -44,7 +44,7 @@ import '../style.css';
           </div>
           <p>Two end-to-end engineering projects spanning robotic manufacturing, autonomous systems and applied machine learning.</p>
         </div>
-        <div class="project-grid">
+        <div class="project-grid" id="homeProjectGrid">
           {projects.map((project, index) => <ProjectCard project={project} number={'0' + (index + 1)} />)}
         </div>
         <p style="margin-top:28px"><a class="text-link" href="/projects/">View project archive <span aria-hidden="true">→</span></a></p>
@@ -74,7 +74,7 @@ import '../style.css';
           </div>
           <p>Technical articles about implementation decisions, integration challenges and lessons learned from building engineering systems.</p>
         </div>
-        <div class="notes-list">
+        <div class="notes-list" id="homeArticleGrid">
           {articles.map(article => <article class="note-card">
             <a href={'/blog/' + article.slug + '/'}><img src={article.image} alt="" loading="lazy" /></a>
             <div class="note-card-body">
@@ -92,5 +92,38 @@ import '../style.css';
       </section>
     </main>
     <Footer />
+    <script>
+      const safeText = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[ch]));
+      const projectImages = {
+        'robotic-waam': '/waam/02-Welding-cell.webp',
+        'autonomous-mobile-robot': '/amr/01-Game-field.webp'
+      };
+      const articleImages = {
+        'from-g-code-to-robot-motion': '/waam/03-Deposition.webp',
+        'building-an-autonomous-mobile-robot': '/amr/02-Leaf-detection.webp'
+      };
+      fetch('/api/projects', { headers: { 'Accept':'application/json' } })
+        .then(response => response.ok ? response.json() : Promise.reject())
+        .then(data => {
+          if (!Array.isArray(data.items) || !data.items.length) return;
+          document.getElementById('homeProjectGrid').innerHTML = data.items.slice(0,2).map((item,index) => {
+            const href = '/projects/' + encodeURIComponent(item.slug) + '/';
+            const image = item.cover_image || projectImages[item.slug] || '/dk.svg';
+            return '<article class="project-card"><a class="project-image-link" href="' + href + '"><img class="project-image" src="' + safeText(image) + '" alt="" loading="lazy"><span class="image-arrow" aria-hidden="true">↗</span></a><div class="project-card-meta"><span>0' + (index+1) + '</span><span>' + safeText(item.category) + '</span></div><h3><a href="' + href + '">' + safeText(item.title) + '</a></h3><p>' + safeText(item.summary) + '</p><a class="text-link" href="' + href + '">Explore case study <span aria-hidden="true">→</span></a></article>';
+          }).join('');
+        }).catch(() => {});
+      fetch('/api/posts', { headers: { 'Accept':'application/json' } })
+        .then(response => response.ok ? response.json() : Promise.reject())
+        .then(data => {
+          if (!Array.isArray(data.items) || !data.items.length) return;
+          document.getElementById('homeArticleGrid').innerHTML = data.items.slice(0,2).map(item => {
+            const href = '/blog/' + encodeURIComponent(item.slug) + '/';
+            const image = item.cover_image || articleImages[item.slug] || '/dk.svg';
+            return '<article class="note-card"><a href="' + href + '"><img src="' + safeText(image) + '" alt="" loading="lazy"></a><div class="note-card-body"><span class="card-meta">' + safeText(item.category) + '</span><h3><a href="' + href + '">' + safeText(item.title) + '</a></h3><p>' + safeText(item.excerpt) + '</p><a class="text-link" href="' + href + '">Read article <span aria-hidden="true">→</span></a></div></article>';
+          }).join('');
+        }).catch(() => {});
+    </script>
   </body>
 </html>

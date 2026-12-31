@@ -23,13 +23,13 @@ The static frontend can be previewed locally. PHP-backed content pages and admin
 
 ## Truehost first-time setup
 1. Create the MySQL database and a dedicated database user in cPanel.
-2. Copy backend/config.example.php to /home/CPANEL_USER/config.php. Fill in database connection details, a unique random HMAC key, the domain, public email and Cal.com URL.
+2. Copy backend/config.example.php to /home/CPANEL_USER/config.php. Fill in database connection details, a unique random HMAC key, the domain, public email and random HMAC key.
 3. Keep config.php one directory above public_html.
 4. Run database/schema.sql in phpMyAdmin.
 5. Configure the GitHub Actions secrets and variables described in backend/README.md.
 6. Review and merge truehost-migration into main to enable automated deployment.
-7. Run the administrator creation script from cPanel Terminal/SSH, then run database/seed.sql in phpMyAdmin.
-8. Remove the administrator setup script from the private server directory.
+7. Manually upload backend/bin/create-admin.php with cPanel File Manager into a private folder outside public_html, then run it from cPanel Terminal/SSH. Run database/seed.sql in phpMyAdmin after the admin exists.
+8. Delete the uploaded administrator setup script. The automated workflow does not deploy this one-time script.
 
 ## GitHub Actions deployment settings
 Secrets:

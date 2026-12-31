@@ -112,12 +112,17 @@ import '../../style.css';
           </div>
           <div class="form-field">
             <label for="coverUpload">Cover image or document upload</label>
-            <input id="coverUpload" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif,application/pdf" />
+            <input id="coverUpload" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" />
             <small class="text-slate-500">Uploads are validated and saved under /uploads. The uploaded URL is stored as the cover.</small>
           </div>
           <div class="form-field">
             <label for="coverPath">Cover image URL</label>
             <input id="coverPath" name="cover_image" maxlength="512" placeholder="/uploads/..." />
+          </div>
+          <div class="form-field wide project-only" hidden>
+            <label for="galleryUpload">Project gallery (multiple images or short video clips)</label>
+            <input id="galleryUpload" type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif,image/gif,video/mp4,video/webm,video/x-m4v" />
+            <textarea id="galleryPaths" rows="3" placeholder="Uploaded media URLs appear here, one per line."></textarea>
           </div>
           <div class="form-field">
             <label for="contentStatus">Publishing status</label>
@@ -308,6 +313,8 @@ import '../../style.css';
       byId('commentsEnabled').checked = true;
       setField('sortOrder','0');
       setField('coverPath','');
+      setField('galleryPaths','');
+      byId('galleryUpload').value = '';
       byId('saveMessage').textContent = '';
 
       if (!item) return;
@@ -323,6 +330,7 @@ import '../../style.css';
       setField('contentBody',item.body_markdown);
       setField('contentStatus',item.status);
       setField('coverPath',item.cover_image);
+      setField('galleryPaths',(item.gallery || []).join('\\n'));
       byId('featuredProject').checked = Boolean(Number(item.is_featured));
       byId('commentsEnabled').checked = Boolean(Number(item.comments_enabled));
       setField('sortOrder',item.sort_order || 0);
@@ -389,6 +397,26 @@ import '../../style.css';
       }
     });
 
+    byId('galleryUpload').addEventListener('change', async event => {
+      const files = Array.from(event.currentTarget.files || []);
+      if (!files.length) return;
+      const paths = byId('galleryPaths').value.split(/\r?\n/).map(value => value.trim()).filter(Boolean);
+      byId('saveMessage').textContent = 'Uploading project gallery…';
+      try {
+        for (const file of files) {
+          const data = new FormData();
+          data.append('file',file);
+          data.append('bucket','projects');
+          const result = await request('/admin/uploads',{method:'POST',body:data});
+          paths.push(result.url);
+        }
+        byId('galleryPaths').value = paths.join('\n');
+        byId('saveMessage').textContent = files.length + ' gallery file(s) uploaded.';
+      } catch (error) {
+        byId('saveMessage').textContent = error.message;
+      }
+    });
+
     byId('contentForm').addEventListener('submit', async event => {
       event.preventDefault();
       const form = new FormData(event.currentTarget);
@@ -408,6 +436,7 @@ import '../../style.css';
         payload.demo_url = form.get('demo_url') || null;
         payload.is_featured = byId('featuredProject').checked;
         payload.sort_order = Number(byId('sortOrder').value || 0);
+        payload.gallery = byId('galleryPaths').value.split(/\r?\n/).map(value => value.trim()).filter(Boolean);
       } else {
         payload.excerpt = form.get('excerpt') || '';
         payload.tags = String(byId('contentTags').value || '').split(',').map(tag => tag.trim()).filter(Boolean);

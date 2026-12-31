@@ -19,7 +19,7 @@ ensure_directory() {
     --data-urlencode "permissions=0755" "$API_BASE/Fileman/mkdir")"
   if jq -e '.result.status == 1' >/dev/null <<<"$response"; then return 0; fi
   errors="$(jq -r '(.result.errors // []) | join(" ")' <<<"$response")"
-  if printf '%s' "$errors" | grep -qi 'File exists'; then return 0; fi
+  if printf '%s' "$errors" | grep -Eqi 'already exists|file exists|directory exists'; then return 0; fi
   echo "Could not create remote directory: $remote" >&2; printf '%s\n' "$errors" >&2; return 1
 }
 
@@ -49,11 +49,10 @@ upload_tree() {
 
 ensure_directory "$CPANEL_HOME/private"
 ensure_directory "$CPANEL_HOME/private/vendor"
-ensure_directory "$CPANEL_HOME/private/bin"
 upload_tree "dist" "$REMOTE_ROOT"
+ensure_directory "$REMOTE_ROOT/api"
 upload_tree "backend/api" "$REMOTE_ROOT/api"
 upload_tree "backend/vendor" "$CPANEL_HOME/private/vendor"
-upload_tree "backend/bin" "$CPANEL_HOME/private/bin"
 upload_tree "deploy/public_html" "$REMOTE_ROOT"
 ensure_directory "$REMOTE_ROOT/uploads"
 ensure_directory "$REMOTE_ROOT/uploads/projects"

@@ -1,7 +1,8 @@
 Options -Indexes
-<FilesMatch "\.(?!php$)[^.]+$">
+
+# Only index.php and render.php are public PHP entry points.
+RewriteEngine On
+RewriteRule ^src/ - [F,L]
+<Files "bootstrap.php">
   Require all denied
-</FilesMatch>
-<FilesMatch "^(bootstrap|src/).+">
-  Require all denied
-</FilesMatch>
+</Files>

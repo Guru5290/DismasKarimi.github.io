@@ -48,10 +48,20 @@ try {
     $cover = htmlspecialchars((string)($item['cover_image'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     $date = htmlspecialchars((string)$item['published_at'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     $email = (string)(Api::$config['app']['public_email'] ?? 'info@dismaskarimi.com');
-    $cal = htmlspecialchars((string)(Api::$config['app']['calcom_url'] ?? 'https://cal.com/REPLACE-WITH-YOUR-HANDLE/consultation'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $cal = '/consultations/';
 
     $approved = [];
     $commentCount = 0;
+    $gallery = [];
+    if ($type === 'project') {
+        $decodedGallery = json_decode((string)($item['gallery_json'] ?? '[]'), true);
+        if (is_array($decodedGallery)) {
+            foreach ($decodedGallery as $mediaPath) {
+                $validPath = Api::uploadPath($mediaPath, 'Gallery media');
+                if ($validPath !== null) $gallery[] = $validPath;
+            }
+        }
+    }
     if ($type === 'post' && (int)$item['comments_enabled'] === 1) {
         $cs = Api::db()->prepare("SELECT id,name,body,created_at FROM comments WHERE post_id=:id AND status='approved' ORDER BY created_at ASC LIMIT 100");
         $cs->execute(['id' => $item['id']]);
@@ -90,7 +100,7 @@ header .wrap{height:76px;display:flex;align-items:center;justify-content:space-b
 main{padding:65px 0 85px}.eyebrow{font:700 12px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
 h1,h2,h3{line-height:1.16;letter-spacing:-.045em}h1{font-size:clamp(38px,6vw,64px);margin:15px 0}h2{font-size:28px;margin:38px 0 12px}
 .summary{font-size:20px;color:var(--muted);max-width:760px}.meta{font-size:13px;color:var(--muted);margin:20px 0 30px}
-.cover{width:100%;max-height:470px;object-fit:cover;border-radius:18px;margin:24px 0}
+.cover{width:100%;max-height:470px;object-fit:cover;border-radius:18px;margin:24px 0}.media-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:28px 0}.media-grid img,.media-grid video{width:100%;aspect-ratio:16/9;object-fit:contain;background:#111827;border-radius:12px}.media-grid a{align-self:center}@media(max-width:600px){.media-grid{grid-template-columns:1fr}}
 article{font-size:17px}article h2{margin-top:40px}article h3{font-size:22px;margin-top:30px}article a{color:var(--blue)}article pre{overflow:auto;background:#11192b;color:#fff;padding:18px;border-radius:12px}article code{background:#edf0f7;padding:2px 5px;border-radius:4px}article pre code{background:none}
 .btn{display:inline-flex;align-items:center;gap:9px;padding:11px 18px;border:1px solid #cfd5df;border-radius:11px;text-decoration:none;background:white;font-weight:700}
 .btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
@@ -114,6 +124,21 @@ footer{border-top:1px solid var(--line);border-bottom:0;padding:28px 0}footer .w
 <p class="summary"><?= $description ?></p>
 <div class="meta"><?= $type === 'project' ? htmlspecialchars((string)$item['category'], ENT_QUOTES, 'UTF-8') : 'Published ' . $date ?></div>
 <?php if ($cover !== ''): ?><img class="cover" src="<?= $cover ?>" alt="<?= $title ?>"><?php endif; ?>
+<?php if ($type === 'project' && count($gallery) > 0): ?>
+<div class="media-grid" aria-label="Project gallery">
+<?php foreach ($gallery as $mediaPath):
+    $mediaExt = strtolower(pathinfo($mediaPath, PATHINFO_EXTENSION));
+    $safeMedia = htmlspecialchars($mediaPath, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    if (in_array($mediaExt, ['mp4','m4v','webm'], true)): ?>
+      <video controls playsinline preload="metadata" src="<?= $safeMedia ?>"></video>
+    <?php elseif (in_array($mediaExt, ['jpg','jpeg','png','webp','avif','gif'], true)): ?>
+      <img loading="lazy" src="<?= $safeMedia ?>" alt="<?= $title ?> project media">
+    <?php else: ?>
+      <a class="btn" href="<?= $safeMedia ?>" target="_blank" rel="noopener">Open project resource ↗</a>
+    <?php endif;
+endforeach; ?>
+</div>
+<?php endif; ?>
 <article><?= $contentHtml ?></article>
 
 <?php if ($type === 'project'): ?>
