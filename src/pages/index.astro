@@ -1,53 +1,94 @@
 ---
-import {readdirSync} from 'node:fs'
-import {projects} from '../work'
-import '../style.css'
-import {ArrowUpRight,ArrowDown,ArrowLeft,ArrowRight,Maximize2,FileText,X,ChartNoAxesCombined,BrainCircuit,ScanEye,Bot,Menu,MessageCircle,Mail,Play,CodeXml} from '@lucide/astro'
-const base=import.meta.env.BASE_URL.replace(/\/?$/,'/')
-const email='dismaskarimidissy64@gmail.com'
-const work=projects.map(p=>{
- const files=readdirSync('public/'+p.id).sort().map(name=>({url:base+p.id+'/'+encodeURIComponent(name),name:name.replace(/^\d+-|\.\w+$/g,'').replace(/[-_]/g,' '),video:/\.(mp4|webm|m4v)$/i.test(name)}))
- return {...p,media:files.filter(f=>f.video||/\.(avif|webp|jpe?g|gif|png)$/i.test(f.url)),docs:files.filter(f=>/\.(pdf|docx?|pptx?|xlsx?|txt|md|zip)$/i.test(f.url))}
-})
-const notes=['From G-code to a welding arc','What can a robot see on the move?']
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import BookingCTA from '../components/BookingCTA.astro';
+import { projects } from '../work';
+import { articles } from '../blog';
+import '../style.css';
 ---
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
-<link rel="icon" href={base+"dk.svg"}/><title>Dismas Karimi — Data-driven Engineer</title><meta name="description" content="Robotics, industrial automation and machine learning projects by Dismas Karimi."/></head>
-<body id="home">
-<header><div class="wrap flex items-center justify-between">
-<a href="#home" class="logo">DK<span>.</span></a>
-<nav class="flex gap-9"><a href="#home">Home</a><a href="#projects">Projects</a><a href="#about">About</a><a href="#discussions">Discussions</a></nav>
-<div class="flex items-center gap-4"><a class="btn dark" href="#contact">Get in touch <ArrowUpRight/></a><button id="menu" aria-label="Toggle navigation" aria-expanded="false" class="md:hidden"><Menu/></button></div>
-</div></header>
-<main class="wrap">
-<section class="hero grid items-center">
-<div><div class="label flex items-center gap-3"><i></i> Data-driven engineer</div>
-<h1>Dismas<br/>Karimi<span>.</span></h1>
-<p>I build intelligent machines using robotics, automation and machine learning.</p>
-<div class="flex gap-3 flex-wrap"><a href="#projects" class="btn blue">View projects <ArrowDown/></a><a href={base+'resume.pdf'} class="btn"><FileText/> Résumé</a></div></div>
-<div class="feature relative overflow-hidden" aria-label="Featured projects">
-{work.map((p,i)=><button class:list={['slide',p.id,{active:i===0}]} data-open={p.id} aria-label={'Explore '+p.title} tabindex={i===0?0:-1}><img src={p.media[0].url} alt={p.media[0].name}/></button>)}
-<div class="overlay top-6"><b class="badge">Featured project</b><button id="expand" class="circle" aria-label="Open featured project"><Maximize2/></button></div>
-<div class="overlay bottom-7"><div class="min-w-0" aria-live="polite"><div class="count">0<span id="num">1</span> <em></em> 03</div><h3 id="title">{work[0].title}</h3></div>
-<div class="flex gap-2"><button class="circle" aria-label="Previous project" id="prev"><ArrowLeft/></button><button class="circle" aria-label="Next project" id="next"><ArrowRight/></button></div></div>
-</div></section>
-<div class="skills grid grid-cols-2 md:grid-cols-4">{[[Bot,'Robotics & Automation'],[ChartNoAxesCombined,'Data Analysis'],[BrainCircuit,'Machine Learning'],[ScanEye,'Computer Vision']].map(([Icon,name])=><div><Icon/>{name}</div>)}</div>
-<section id="projects"><div class="label">01 / Portfolio</div><h2>Selected projects<span>.</span></h2>
-<div class="grid md:grid-cols-3 gap-6">{work.map(p=><button class="card text-left" data-open={p.id}><div class:list={['picture',p.id]}><img src={p.media[0].url} loading="lazy" alt={p.media[0].name}/></div><small>{p.area}</small><h3>{p.title}<ArrowUpRight/></h3><p>{p.intro}</p></button>)}</div></section>
-<section id="about" class="grid md:grid-cols-2 gap-8"><div><div class="label">02 / About me</div><h2>Behind the work<span>.</span></h2></div><div><p>I grew up in Kenya and play chess. These days I’m designing a robot that can play across the board from me.</p><p>When I work with a client, I start by listening to what makes a task difficult. Sometimes a clearer view of the data helps. Other times, it takes a machine.</p><h3>Industrial Automation Intern</h3>Kawatatec Corporation · Nara, Japan<br/>June – July 2026</div></section>
-<section id="discussions"><div class="label">03 / Discussions</div><h2>Engineering notes<span>.</span></h2>
-{notes.map((title,i)=><a class="note" href={'https://github.com/Guru5290/DismasKarimi.github.io/issues/'+(i+1)}><MessageCircle/><h3>{title}</h3><ArrowUpRight class="ml-auto"/></a>)}<p>Read, react and comment on GitHub.</p></section>
-<footer id="contact"><div class="label">04 / Contact</div><h2>Think it, build it, ship it<span>!</span></h2>
-<div class="flex flex-wrap gap-6"><a href={'mailto:'+email}><Mail/>{email}</a><a href="https://github.com/Guru5290"><CodeXml/>GitHub</a><a href="https://linkedin.com/in/dismas-karimi"><b>in</b> LinkedIn</a><a href={base+'resume.pdf'}><FileText/>Résumé</a></div></footer>
-</main>
-{work.map(p=><dialog id={p.id} aria-label={p.title}><div class="relative">
-<button class="circle close" aria-label="Close"><X/></button>
-<div class="gallery">{p.media.map(f=>f.video?<video controls playsinline preload="metadata" aria-label={f.name} src={f.url}/>:<img loading="lazy" src={f.url} alt={f.name}/>)}</div>
-<div class="p-6 md:p-9">
-<div hidden={p.media.length<2} class="pager flex items-center justify-between mb-6"><button class="step" aria-label="Previous media"><ArrowLeft/></button><output aria-live="polite">1 / {p.media.length}</output><button class="step" aria-label="Next media"><ArrowRight/></button></div>
-<div class="label">{p.area}</div><h2>{p.title}</h2><p>{p.intro}</p><p>{p.role}</p><strong>{p.stack}</strong>
-<div class="resources flex gap-3 flex-wrap mt-5">{p.repo&&<a class="btn dark" href={'https://github.com/'+p.repo}>Source code <ArrowUpRight/></a>}{p.demo&&<a class="btn" href={p.demo}><Play/>Watch demo</a>}{p.docs.map(f=><a class="btn" href={f.url}><FileText/>{f.name}</a>)}</div>
-</div></div></dialog>)}
-<script src="../ui.js"></script>
-</body></html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dismas Karimi — Engineering Portfolio</title>
+    <meta name="description" content="Engineering portfolio of Dismas Karimi: robotics, industrial automation, computer vision and manufacturing systems." />
+    <meta name="author" content="Dismas Karimi" />
+    <meta name="theme-color" content="#fafbfe" />
+    <link rel="icon" href="/dk.svg" />
+    <meta property="og:title" content="Dismas Karimi — Engineering Portfolio" />
+    <meta property="og:description" content="Robotics, industrial automation, computer vision and manufacturing systems." />
+    <meta property="og:url" content="https://dismaskarimi.com/" />
+  </head>
+  <body>
+    <Header />
+    <main>
+      <section class="container hero">
+        <p class="eyebrow">Engineering portfolio · Kenya / Japan</p>
+        <h1>Accomplished projects<br />and engineering case studies<span>.</span></h1>
+        <p class="hero-copy">I build and integrate intelligent machines through robotics, industrial automation, computer vision and data-driven engineering.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="/projects/">Explore project work <span aria-hidden="true">↗</span></a>
+          <a class="button" href="/blog/">Read engineering notes <span aria-hidden="true">→</span></a>
+        </div>
+      </section>
+
+      <section class="container section" id="projects">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">01 / Accomplished work</p>
+            <h2>Selected projects<span>.</span></h2>
+          </div>
+          <p>Two end-to-end engineering projects spanning robotic manufacturing, autonomous systems and applied machine learning.</p>
+        </div>
+        <div class="project-grid">
+          {projects.map((project, index) => <ProjectCard project={project} number={'0' + (index + 1)} />)}
+        </div>
+        <p style="margin-top:28px"><a class="text-link" href="/projects/">View project archive <span aria-hidden="true">→</span></a></p>
+      </section>
+
+      <section class="container section" id="about">
+        <div class="about-grid">
+          <div>
+            <p class="eyebrow">02 / About</p>
+            <h2>Engineering at the intersection of machines and data<span>.</span></h2>
+          </div>
+          <div class="about-copy">
+            <p>I am a Mechatronics Engineering graduate from Jomo Kenyatta University of Agriculture and Technology, with a First Class Honours degree. My work brings together mechanical design, electronics, control, robotics and software.</p>
+            <p>My engineering experience includes robotic WAAM development, ROS 2-based autonomous robotics, computer vision and industrial automation. I am interested in building systems that are useful, testable and maintainable beyond a proof of concept.</p>
+            <div class="skills">
+              {['Robotics and automation','ROS 2','Industrial control','Machine learning','Computer vision','Mechanical design','Python and C++','Simulation'].map(skill => <span class="skill">{skill}</span>)}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="container section" id="notes">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">03 / Technical writing</p>
+            <h2>Engineering notes<span>.</span></h2>
+          </div>
+          <p>Technical articles about implementation decisions, integration challenges and lessons learned from building engineering systems.</p>
+        </div>
+        <div class="notes-list">
+          {articles.map(article => <article class="note-card">
+            <a href={'/blog/' + article.slug + '/'}><img src={article.image} alt="" loading="lazy" /></a>
+            <div class="note-card-body">
+              <span class="card-meta">{article.category}</span>
+              <h3><a href={'/blog/' + article.slug + '/'}>{article.title}</a></h3>
+              <p>{article.excerpt}</p>
+              <a class="text-link" href={'/blog/' + article.slug + '/'}>Read article <span aria-hidden="true">→</span></a>
+            </div>
+          </article>)}
+        </div>
+      </section>
+
+      <section class="container section">
+        <BookingCTA />
+      </section>
+    </main>
+    <Footer />
+  </body>
+</html>

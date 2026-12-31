@@ -123,8 +123,16 @@ final class Api
     {
         $id = (int)($_SESSION['admin_id'] ?? 0);
         $version = (int)($_SESSION['session_version'] ?? 0);
-        if ($id < 1 || $version < 1) {
-            self::fail('Authentication required.', 401);
+        $now = time();
+        $authenticatedAt = (int)($_SESSION['authenticated_at'] ?? 0);
+        $lastActivity = (int)($_SESSION['last_activity'] ?? 0);
+
+        // Eight-hour absolute lifetime and one-hour idle timeout.
+        if ($id < 1 || $version < 1 || $authenticatedAt < 1 ||
+            ($now - $authenticatedAt) > 28800 ||
+            ($lastActivity < 1 || ($now - $lastActivity) > 3600)) {
+            self::clearSession();
+            self::fail('Your session has expired. Please sign in again.', 401);
         }
 
         $stmt = self::db()->prepare(
@@ -139,6 +147,12 @@ final class Api
             $user['role'] !== 'admin') {
             self::clearSession();
             self::fail('Your session is no longer valid. Please sign in again.', 401);
+        }
+
+        $_SESSION['last_activity'] = $now;
+        if (($now - (int)($_SESSION['last_regenerated'] ?? 0)) > 900) {
+            session_regenerate_id(true);
+            $_SESSION['last_regenerated'] = $now;
         }
         return $user;
     }
@@ -200,6 +214,25 @@ final class Api
             self::fail('A supplied URL is invalid.', 422);
         }
         return $value;
+    }
+
+    public static function uploadPath(mixed $value, string $field): ?string
+    {
+        $path = self::text($value, $field, 512);
+        if ($path === null) return null;
+
+        $uploadedFile = preg_match(
+            '#^/uploads/(projects|posts)/[0-9]{4}/[0-9]{2}/[a-f0-9]{32}\.(jpg|jpeg|png|webp|avif|gif|mp4|m4v|webm|pdf|doc|docx|ppt|pptx|xls|xlsx|txt|md|zip)$#i',
+            $path
+        );
+        $bundledAsset = preg_match(
+            '#^/(waam|amr|chess)/[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp|avif|gif|mp4|m4v|webm)$#i',
+            $path
+        );
+        if (!$uploadedFile && !$bundledAsset) {
+            self::fail($field . ' must reference an existing project asset or an admin upload.', 422);
+        }
+        return $path;
     }
 
     public static function text(mixed $value, string $field, int $max, bool $required = false): ?string

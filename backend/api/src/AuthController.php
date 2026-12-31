@@ -62,11 +62,14 @@ final class AuthController
         }
 
         session_regenerate_id(true);
+        $now = time();
         $_SESSION = [
             'admin_id' => (int)$user['id'],
             'session_version' => (int)$user['session_version'],
             'csrf_token' => bin2hex(random_bytes(32)),
-            'authenticated_at' => time(),
+            'authenticated_at' => $now,
+            'last_activity' => $now,
+            'last_regenerated' => $now,
         ];
 
         $update = Api::db()->prepare(

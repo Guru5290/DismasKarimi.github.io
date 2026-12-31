@@ -112,11 +112,10 @@ final class ContentController
 
         $gallery = $data['gallery'] ?? [];
         if (!is_array($gallery) || count($gallery) > 50) Api::fail('Gallery must be an array of at most 50 items.', 422);
-        foreach ($gallery as $entry) {
-            if (!is_string($entry) || strlen($entry) > 512 || !str_starts_with($entry, '/uploads/')) {
-                Api::fail('Gallery entries must reference files in /uploads/.', 422);
-            }
-        }
+        $gallery = array_map(
+            static fn($entry) => Api::uploadPath($entry, 'Gallery item'),
+            $gallery
+        );
 
         return [
             'slug' => $slug,
@@ -128,7 +127,7 @@ final class ContentController
             'technology_stack' => Api::text($data['technology_stack'] ?? null, 'Technology stack', 1000),
             'repository_url' => Api::optionalUrl($data['repository_url'] ?? null),
             'demo_url' => Api::optionalUrl($data['demo_url'] ?? null),
-            'cover_image' => Api::text($data['cover_image'] ?? null, 'Cover image', 512),
+            'cover_image' => Api::uploadPath($data['cover_image'] ?? null, 'Cover image'),
             'gallery_json' => json_encode(array_values($gallery), JSON_UNESCAPED_SLASHES),
             'is_featured' => !empty($data['is_featured']) ? 1 : 0,
             'sort_order' => max(-10000, min(10000, (int)($data['sort_order'] ?? 0))),

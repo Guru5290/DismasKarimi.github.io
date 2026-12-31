@@ -5,7 +5,7 @@ SET NAMES utf8mb4;
 SET time_zone = '+00:00';
 
 INSERT INTO projects
-(slug,title,category,summary,body_markdown,role_description,technology_stack,repository_url,is_featured,sort_order,status,published_at,created_by)
+(slug,title,category,summary,body_markdown,role_description,technology_stack,repository_url,cover_image,is_featured,sort_order,status,published_at,created_by)
 SELECT
 'robotic-waam',
 'Robotic Wire Arc Additive Manufacturing',
@@ -33,12 +33,13 @@ The project reinforced the importance of coordinate-frame management, safe robot
 'G-code-to-KRL transpiler development, substrate-holder design and fabrication, torch-control integration and pyrometer integration.',
 'KUKA KR6 · KRC4 · KRL · G-code · MIG/WAAM · Python',
 'https://github.com/Wire-Arc-Additive-Manufacturing-WAAM/Transpiler',
+'/waam/02-Welding-cell.webp',
 1,1,'published',UTC_TIMESTAMP(),users.id
 FROM users WHERE users.role='admin' AND users.is_active=1
 ORDER BY users.id LIMIT 1;
 
 INSERT INTO projects
-(slug,title,category,summary,body_markdown,role_description,technology_stack,repository_url,demo_url,is_featured,sort_order,status,published_at,created_by)
+(slug,title,category,summary,body_markdown,role_description,technology_stack,repository_url,demo_url,cover_image,is_featured,sort_order,status,published_at,created_by)
 SELECT
 'autonomous-mobile-robot',
 'Autonomous Mobile Robot',
@@ -67,12 +68,13 @@ The central lesson was that robotics is an integration discipline: perception, l
 'ROS 2 · Gazebo · SLAM · EKF · Python · PyTorch · Proteus · Autodesk Inventor',
 'https://github.com/Guru5290/Mobile_ML_Robot',
 'https://drive.google.com/file/d/1_1dMI11JYeT_sgrV9ImtC115Qal-oDeA/view',
+'/amr/01-Game-field.webp',
 1,2,'published',UTC_TIMESTAMP(),users.id
 FROM users WHERE users.role='admin' AND users.is_active=1
 ORDER BY users.id LIMIT 1;
 
 INSERT INTO posts
-(slug,title,excerpt,body_markdown,category,tags_json,status,comments_enabled,published_at,author_id)
+(slug,title,excerpt,body_markdown,category,tags_json,cover_image,status,comments_enabled,published_at,author_id)
 SELECT
 'from-g-code-to-robot-motion',
 'From G-code to Robot Motion: Building a KUKA WAAM Transpiler',
@@ -117,6 +119,7 @@ The most important design decision was to keep input cleaning, command interpret
 A transpiler does not make a robot cell safe by itself. It is one part of a broader engineering system that also needs validated fixtures, process parameters, machine interlocks and operator procedures.',
 'Robotics and manufacturing',
 '["KUKA","KRL","G-code","WAAM","Manufacturing"]',
+'/waam/03-Deposition.webp',
 'published',1,UTC_TIMESTAMP(),users.id
 FROM users WHERE users.role='admin' AND users.is_active=1
 ORDER BY users.id LIMIT 1;
@@ -162,6 +165,7 @@ Simulation accelerates development, but it does not replace physical validation.
 The strongest engineering progress came from making each subsystem observable and testable before integrating it with the rest of the robot.',
 'Robotics and computer vision',
 '["ROS 2","Gazebo","SLAM","Computer Vision","Agriculture"]',
+'/amr/02-Leaf-detection.webp',
 'published',1,UTC_TIMESTAMP(),users.id
 FROM users WHERE users.role='admin' AND users.is_active=1
 ORDER BY users.id LIMIT 1;

@@ -130,7 +130,7 @@ footer{border-top:1px solid var(--line);border-bottom:0;padding:28px 0}footer .w
 </div>
 <?php if ((int)$item['comments_enabled'] === 1): ?>
 <section class="comments" id="comments">
-<h2>Discussion <span id="commentCount"><?= $publicCount !== '' ? '(' . $publicCount . ')' : '' ?></span></h2>
+<?php if ($commentCount >= 2): ?><h2>Discussion <span id="commentCount">(<?= $publicCount ?>)</span></h2><?php endif; ?>
 <div id="commentList">
 <?php foreach ($approved as $comment): ?>
 <div class="comment"><strong><?= htmlspecialchars((string)$comment['name'], ENT_QUOTES, 'UTF-8') ?></strong><div class="meta"><?= htmlspecialchars((string)$comment['created_at'], ENT_QUOTES, 'UTF-8') ?></div><p><?= nl2br(htmlspecialchars((string)$comment['body'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')) ?></p></div>
