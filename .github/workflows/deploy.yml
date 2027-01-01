@@ -18,8 +18,10 @@ jobs:
       CPANEL_USERNAME: ${{ secrets.CPANEL_USERNAME }}
       CPANEL_API_TOKEN: ${{ secrets.OPENAITRUEHOSTAPITOKEN }}
     steps:
+      - name: Configure Git object format for repository
+        run: git config --global init.defaultObjectFormat sha256
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
