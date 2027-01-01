@@ -1,0 +1,23 @@
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/" aria-label="Dismas Karimi home">DK<span>.</span></a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="/projects/">Projects</a>
+      <a href="/blog/">Engineering notes</a>
+      <a href="/consultations/">Consultations</a>
+      <a href="/#about">About</a>
+    </nav>
+    <a class="header-contact" href="mailto:info@dismaskarimi.com">Contact <span aria-hidden="true">↗</span></a>
+    <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+  </div>
+</header>
+<script>
+  const toggle = document.querySelector('.nav-toggle');
+  const nav = document.querySelector('.main-nav');
+  if (toggle && nav) {
+    toggle.addEventListener('click', () => {
+      const open = nav.classList.toggle('is-open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+</script>

@@ -1,4 +1,11 @@
 node_modules/
 dist/
 .astro/
+backend/vendor/
+vendor/
+.env
+.env.*
+config.php
+config.local.php
+*.sql.gz
 .DS_Store

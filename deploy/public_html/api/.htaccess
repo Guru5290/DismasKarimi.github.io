@@ -1,0 +1,8 @@
+Options -Indexes
+
+# Only index.php and render.php are public PHP entry points.
+RewriteEngine On
+RewriteRule ^src/ - [F,L]
+<Files "bootstrap.php">
+  Require all denied
+</Files>

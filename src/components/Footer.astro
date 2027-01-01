@@ -1,0 +1,23 @@
+---
+import { SITE_CONFIG } from '../lib/site';
+---
+<footer class="site-footer" id="contact">
+  <div class="container footer-top">
+    <div>
+      <p class="eyebrow">Have an engineering challenge?</p>
+      <h2>Let's make it work.</h2>
+      <p class="footer-copy">For engineering, robotics, automation and data-driven project enquiries, get in touch.</p>
+    </div>
+    <a class="button button-primary" href={'mailto:' + SITE_CONFIG.email}>Start a conversation <span aria-hidden="true">↗</span></a>
+  </div>
+  <div class="container footer-bottom">
+    <a class="brand" href="/">DK<span>.</span></a>
+    <a class="footer-email" href={'mailto:' + SITE_CONFIG.email}>{SITE_CONFIG.email}</a>
+    <div class="footer-links">
+      <a href="https://github.com/Guru5290" target="_blank" rel="noreferrer">GitHub</a>
+      <a href="https://linkedin.com/in/dismas-karimi" target="_blank" rel="noreferrer">LinkedIn</a>
+      <a href="/consultations/">Consultations</a>
+    </div>
+    <span>© {new Date().getFullYear()} Dismas Karimi</span>
+  </div>
+</footer>

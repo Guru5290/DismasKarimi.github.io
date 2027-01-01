@@ -1,0 +1,462 @@
+---
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import '../../style.css';
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Portfolio Admin — Dismas Karimi</title>
+  <meta name="robots" content="noindex,nofollow" />
+  <link rel="icon" href="/dk.svg" />
+</head>
+<body>
+  <Header />
+  <main class="container admin-shell">
+    <section class="page-intro" style="padding-top:20px">
+      <p class="eyebrow">Private workspace</p>
+      <h1>Portfolio administration<span>.</span></h1>
+      <p>Manage published case studies, engineering articles and reader comments.</p>
+    </section>
+
+    <section id="loginPanel" class="admin-panel" style="max-width:520px;margin-bottom:70px">
+      <h2 style="font-size:30px;margin-bottom:8px">Administrator sign in</h2>
+      <p>Use the administrator account created through the secure server setup command.</p>
+      <form id="loginForm" class="grid gap-4">
+        <div class="form-field">
+          <label for="loginEmail">Email address</label>
+          <input id="loginEmail" name="email" type="email" autocomplete="username" required maxlength="254" />
+        </div>
+        <div class="form-field">
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" name="password" type="password" autocomplete="current-password" required />
+        </div>
+        <button class="button button-primary" type="submit">Sign in securely</button>
+        <p id="loginMessage" class="admin-message" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section id="dashboard" class="admin-panel" hidden>
+      <div class="flex flex-wrap justify-between items-center gap-4">
+        <div>
+          <p class="eyebrow">Content management</p>
+          <h2 id="dashboardTitle" style="font-size:32px;margin-top:8px">Projects</h2>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="adminIdentity" class="text-sm text-slate-500"></span>
+          <button id="logoutButton" class="button" type="button">Sign out</button>
+        </div>
+      </div>
+
+      <div class="admin-tabs" role="tablist" aria-label="Admin sections">
+        <button type="button" data-tab="projects" aria-selected="true">Projects</button>
+        <button type="button" data-tab="posts" aria-selected="false">Blog posts</button>
+        <button type="button" data-tab="comments" aria-selected="false">Comment moderation</button>
+      </div>
+
+      <section id="listView">
+        <div class="flex justify-between items-center gap-3 flex-wrap">
+          <p id="listDescription" class="text-sm text-slate-500">Published and draft project case studies.</p>
+          <button id="newButton" type="button" class="button button-primary">New project +</button>
+        </div>
+        <div id="itemList" class="mt-5"></div>
+      </section>
+
+      <section id="editorView" hidden>
+        <div class="flex justify-between items-center gap-3 flex-wrap mb-5">
+          <h3 id="editorTitle" class="text-2xl font-bold">Create content</h3>
+          <button id="cancelEdit" type="button" class="button">Back to list</button>
+        </div>
+        <form id="contentForm" class="admin-form-grid">
+          <div class="form-field">
+            <label for="contentTitle">Title</label>
+            <input id="contentTitle" name="title" required maxlength="255" />
+          </div>
+          <div class="form-field">
+            <label for="contentSlug">URL slug</label>
+            <input id="contentSlug" name="slug" required maxlength="180" pattern="[a-z0-9]+(-[a-z0-9]+)*" />
+          </div>
+          <div class="form-field">
+            <label for="contentCategory">Category</label>
+            <input id="contentCategory" name="category" required maxlength="150" />
+          </div>
+          <div class="form-field project-only">
+            <label for="contentSummary">Project summary</label>
+            <input id="contentSummary" name="summary" maxlength="600" />
+          </div>
+          <div class="form-field post-only" hidden>
+            <label for="contentExcerpt">Article excerpt</label>
+            <input id="contentExcerpt" name="excerpt" maxlength="700" />
+          </div>
+          <div class="form-field project-only">
+            <label for="contentRole">My contribution</label>
+            <textarea id="contentRole" name="role_description"></textarea>
+          </div>
+          <div class="form-field project-only">
+            <label for="contentStack">Technology stack</label>
+            <input id="contentStack" name="technology_stack" maxlength="1000" />
+          </div>
+          <div class="form-field project-only">
+            <label for="contentRepository">Source repository URL</label>
+            <input id="contentRepository" name="repository_url" type="url" />
+          </div>
+          <div class="form-field project-only">
+            <label for="contentDemo">Demonstration URL</label>
+            <input id="contentDemo" name="demo_url" type="url" />
+          </div>
+          <div class="form-field wide">
+            <label for="contentBody">Main content (Markdown)</label>
+            <textarea id="contentBody" name="body_markdown" required style="min-height:310px"></textarea>
+          </div>
+          <div class="form-field">
+            <label for="coverUpload">Cover image or document upload</label>
+            <input id="coverUpload" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" />
+            <small class="text-slate-500">Uploads are validated and saved under /uploads. The uploaded URL is stored as the cover.</small>
+          </div>
+          <div class="form-field">
+            <label for="coverPath">Cover image URL</label>
+            <input id="coverPath" name="cover_image" maxlength="512" placeholder="/uploads/..." />
+          </div>
+          <div class="form-field wide project-only" hidden>
+            <label for="galleryUpload">Project gallery (multiple images or short video clips)</label>
+            <input id="galleryUpload" type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif,image/gif,video/mp4,video/webm,video/x-m4v" />
+            <textarea id="galleryPaths" rows="3" placeholder="Uploaded media URLs appear here, one per line."></textarea>
+          </div>
+          <div class="form-field">
+            <label for="contentStatus">Publishing status</label>
+            <select id="contentStatus" name="status">
+              <option value="draft">Save as draft</option>
+              <option value="published">Publish</option>
+            </select>
+          </div>
+          <div class="form-field post-only" hidden>
+            <label for="contentTags">Tags (comma-separated)</label>
+            <input id="contentTags" name="tags" maxlength="1000" />
+          </div>
+          <div class="flex flex-col gap-3 project-only">
+            <label class="flex gap-2 items-center text-sm font-bold"><input id="featuredProject" type="checkbox" /> Featured project</label>
+            <div class="form-field">
+              <label for="sortOrder">Display order</label>
+              <input id="sortOrder" type="number" value="0" />
+            </div>
+          </div>
+          <div class="post-only flex items-center" hidden>
+            <label class="flex gap-2 items-center text-sm font-bold"><input id="commentsEnabled" type="checkbox" checked /> Enable reader comments</label>
+          </div>
+          <div class="wide flex items-center gap-3 flex-wrap">
+            <button class="button button-primary" type="submit">Save content</button>
+            <button id="cancelEditBottom" class="button" type="button">Cancel</button>
+            <p id="saveMessage" class="admin-message" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+      </section>
+      <p id="dashboardMessage" class="admin-message mt-5" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+  <Footer />
+
+  <script>
+    const API = '/api';
+    let csrfToken = '';
+    let currentTab = 'projects';
+    let editingId = null;
+    let currentAdmin = null;
+
+    const byId = id => document.getElementById(id);
+    const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[ch]));
+
+    async function request(path, options = {}) {
+      const headers = Object.assign({ 'Accept':'application/json' }, options.headers || {});
+      if (options.body && !(options.body instanceof FormData)) headers['Content-Type'] = 'application/json';
+      if (options.method && options.method !== 'GET' && csrfToken) headers['X-CSRF-Token'] = csrfToken;
+      const response = await fetch(API + path, Object.assign({
+        credentials: 'same-origin',
+        headers
+      }, options));
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || 'The request could not be completed.');
+      return data;
+    }
+
+    async function refreshCsrf() {
+      const data = await request('/auth/csrf');
+      csrfToken = data.csrf_token;
+    }
+
+    function setAuthenticated(user) {
+      currentAdmin = user;
+      byId('loginPanel').hidden = true;
+      byId('dashboard').hidden = false;
+      byId('adminIdentity').textContent = user.display_name + ' · ' + user.email;
+      showTab('projects');
+    }
+
+    function showLogin(message = '') {
+      byId('loginPanel').hidden = false;
+      byId('dashboard').hidden = true;
+      byId('loginMessage').textContent = message;
+    }
+
+    async function boot() {
+      try {
+        await refreshCsrf();
+        const data = await request('/auth/me');
+        setAuthenticated(data.user);
+      } catch {
+        showLogin('');
+      }
+    }
+
+    byId('loginForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      byId('loginMessage').textContent = 'Signing in…';
+      const form = new FormData(event.currentTarget);
+      try {
+        const data = await request('/auth/login', {
+          method:'POST',
+          body:JSON.stringify({
+            email:form.get('email'),
+            password:form.get('password')
+          })
+        });
+        csrfToken = data.csrf_token;
+        event.currentTarget.reset();
+        setAuthenticated(data.user);
+      } catch (error) {
+        byId('loginMessage').textContent = error.message;
+      }
+    });
+
+    byId('logoutButton').addEventListener('click', async () => {
+      try {
+        await request('/auth/logout', { method:'POST', body:'{}' });
+      } catch {}
+      csrfToken = '';
+      await refreshCsrf().catch(() => {});
+      showLogin('You have been signed out.');
+    });
+
+    document.querySelectorAll('[data-tab]').forEach(button => {
+      button.addEventListener('click', () => showTab(button.dataset.tab));
+    });
+
+    function showTab(tab) {
+      currentTab = tab;
+      editingId = null;
+      byId('editorView').hidden = true;
+      byId('listView').hidden = false;
+      document.querySelectorAll('[data-tab]').forEach(button => {
+        button.setAttribute('aria-selected', button.dataset.tab === tab ? 'true' : 'false');
+      });
+      byId('dashboardTitle').textContent =
+        tab === 'projects' ? 'Projects' : tab === 'posts' ? 'Blog posts' : 'Comment moderation';
+      byId('newButton').hidden = tab === 'comments';
+      byId('listDescription').textContent =
+        tab === 'projects' ? 'Manage read-only engineering case studies.' :
+        tab === 'posts' ? 'Draft and publish technical articles.' :
+        'Review submitted comments before they appear publicly.';
+      loadList();
+    }
+
+    async function loadList() {
+      const list = byId('itemList');
+      list.innerHTML = '<p class="text-sm text-slate-500">Loading…</p>';
+      try {
+        const path = currentTab === 'comments'
+          ? '/admin/comments?status=pending'
+          : '/admin/' + currentTab;
+        const data = await request(path);
+        list.innerHTML = '';
+        if (!data.items || !data.items.length) {
+          list.innerHTML = '<div class="empty-state">No records in this view.</div>';
+          return;
+        }
+        if (currentTab === 'comments') {
+          list.innerHTML = data.items.map(item =>
+            '<article class="admin-row" style="align-items:flex-start"><div style="min-width:0"><span class="admin-status">Pending · ' + escapeHtml(item.post_title) + '</span><h3 style="margin-top:5px">' + escapeHtml(item.name) + ' <small>· ' + escapeHtml(item.email) + '</small></h3><p style="margin:6px 0;font-size:13px;white-space:pre-wrap">' + escapeHtml(item.body) + '</p><small>' + escapeHtml(item.created_at) + '</small></div><div class="admin-actions"><button data-moderate="approved" data-id="' + item.id + '">Approve</button><button data-moderate="rejected" data-id="' + item.id + '">Reject</button><button data-delete-comment="' + item.id + '">Delete</button></div></article>'
+          ).join('');
+          list.querySelectorAll('[data-moderate]').forEach(button => button.addEventListener('click', () => moderateComment(button.dataset.id, button.dataset.moderate)));
+          list.querySelectorAll('[data-delete-comment]').forEach(button => button.addEventListener('click', () => deleteComment(button.dataset.deleteComment)));
+          return;
+        }
+        list.innerHTML = data.items.map(item =>
+          '<article class="admin-row"><div><span class="admin-status">' + escapeHtml(item.status) + '</span><h3>' + escapeHtml(item.title) + '</h3><small>' + escapeHtml(item.slug) + '</small></div><div class="admin-actions"><button data-edit="' + item.id + '">Edit</button><button data-delete="' + item.id + '">Delete</button></div></article>'
+        ).join('');
+        list.querySelectorAll('[data-edit]').forEach(button => button.addEventListener('click', () => editItem(button.dataset.edit)));
+        list.querySelectorAll('[data-delete]').forEach(button => button.addEventListener('click', () => deleteItem(button.dataset.delete)));
+      } catch (error) {
+        list.innerHTML = '<div class="empty-state">' + escapeHtml(error.message) + '</div>';
+      }
+    }
+
+    function setField(name, value) {
+      const field = byId(name);
+      if (field) field.value = value ?? '';
+    }
+
+    function openEditor(item = null) {
+      editingId = item ? Number(item.id) : null;
+      byId('listView').hidden = true;
+      byId('editorView').hidden = false;
+      byId('editorTitle').textContent = (item ? 'Edit ' : 'Create ') + (currentTab === 'projects' ? 'project' : 'article');
+      document.querySelectorAll('.project-only').forEach(el => el.hidden = currentTab !== 'projects');
+      document.querySelectorAll('.post-only').forEach(el => el.hidden = currentTab !== 'posts');
+
+      const form = byId('contentForm');
+      form.reset();
+      setField('contentStatus','draft');
+      byId('featuredProject').checked = false;
+      byId('commentsEnabled').checked = true;
+      setField('sortOrder','0');
+      setField('coverPath','');
+      setField('galleryPaths','');
+      byId('galleryUpload').value = '';
+      byId('saveMessage').textContent = '';
+
+      if (!item) return;
+      setField('contentTitle',item.title);
+      setField('contentSlug',item.slug);
+      setField('contentCategory',item.category);
+      setField('contentSummary',item.summary);
+      setField('contentExcerpt',item.excerpt);
+      setField('contentRole',item.role_description);
+      setField('contentStack',item.technology_stack);
+      setField('contentRepository',item.repository_url);
+      setField('contentDemo',item.demo_url);
+      setField('contentBody',item.body_markdown);
+      setField('contentStatus',item.status);
+      setField('coverPath',item.cover_image);
+      setField('galleryPaths',(item.gallery || []).join('\\n'));
+      byId('featuredProject').checked = Boolean(Number(item.is_featured));
+      byId('commentsEnabled').checked = Boolean(Number(item.comments_enabled));
+      setField('sortOrder',item.sort_order || 0);
+      setField('contentTags',(item.tags || []).join(', '));
+    }
+
+    byId('newButton').addEventListener('click', () => openEditor());
+    byId('cancelEdit').addEventListener('click', () => showTab(currentTab));
+    byId('cancelEditBottom').addEventListener('click', () => showTab(currentTab));
+
+    async function editItem(id) {
+      try {
+        const data = await request('/admin/' + currentTab + '/' + id);
+        openEditor(data.item);
+      } catch (error) {
+        byId('dashboardMessage').textContent = error.message;
+      }
+    }
+
+    async function deleteItem(id) {
+      if (!confirm('Permanently delete this record?')) return;
+      try {
+        await request('/admin/' + currentTab + '/' + id, { method:'DELETE', body:'{}' });
+        await loadList();
+      } catch (error) {
+        byId('dashboardMessage').textContent = error.message;
+      }
+    }
+
+    async function moderateComment(id, status) {
+      try {
+        await request('/admin/comments/' + id, {
+          method:'PATCH', body:JSON.stringify({status:status})
+        });
+        await loadList();
+      } catch (error) {
+        byId('dashboardMessage').textContent = error.message;
+      }
+    }
+
+    async function deleteComment(id) {
+      if (!confirm('Delete this comment permanently?')) return;
+      try {
+        await request('/admin/comments/' + id, { method:'DELETE', body:'{}' });
+        await loadList();
+      } catch (error) {
+        byId('dashboardMessage').textContent = error.message;
+      }
+    }
+
+    byId('coverUpload').addEventListener('change', async event => {
+      const file = event.currentTarget.files[0];
+      if (!file) return;
+      byId('saveMessage').textContent = 'Uploading image…';
+      const data = new FormData();
+      data.append('file',file);
+      data.append('bucket',currentTab === 'projects' ? 'projects' : 'posts');
+      try {
+        const result = await request('/admin/uploads', { method:'POST', body:data });
+        setField('coverPath',result.url);
+        byId('saveMessage').textContent = 'Upload complete.';
+      } catch (error) {
+        byId('saveMessage').textContent = error.message;
+      }
+    });
+
+    byId('galleryUpload').addEventListener('change', async event => {
+      const files = Array.from(event.currentTarget.files || []);
+      if (!files.length) return;
+      const paths = byId('galleryPaths').value.split(/\r?\n/).map(value => value.trim()).filter(Boolean);
+      byId('saveMessage').textContent = 'Uploading project gallery…';
+      try {
+        for (const file of files) {
+          const data = new FormData();
+          data.append('file',file);
+          data.append('bucket','projects');
+          const result = await request('/admin/uploads',{method:'POST',body:data});
+          paths.push(result.url);
+        }
+        byId('galleryPaths').value = paths.join('\n');
+        byId('saveMessage').textContent = files.length + ' gallery file(s) uploaded.';
+      } catch (error) {
+        byId('saveMessage').textContent = error.message;
+      }
+    });
+
+    byId('contentForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const form = new FormData(event.currentTarget);
+      const payload = {
+        title:form.get('title'),
+        slug:form.get('slug'),
+        category:form.get('category'),
+        body_markdown:form.get('body_markdown'),
+        cover_image:form.get('cover_image') || null,
+        status:form.get('status')
+      };
+      if (currentTab === 'projects') {
+        payload.summary = form.get('summary') || '';
+        payload.role_description = form.get('role_description') || '';
+        payload.technology_stack = form.get('technology_stack') || '';
+        payload.repository_url = form.get('repository_url') || null;
+        payload.demo_url = form.get('demo_url') || null;
+        payload.is_featured = byId('featuredProject').checked;
+        payload.sort_order = Number(byId('sortOrder').value || 0);
+        payload.gallery = byId('galleryPaths').value.split(/\r?\n/).map(value => value.trim()).filter(Boolean);
+      } else {
+        payload.excerpt = form.get('excerpt') || '';
+        payload.tags = String(byId('contentTags').value || '').split(',').map(tag => tag.trim()).filter(Boolean);
+        payload.comments_enabled = byId('commentsEnabled').checked;
+      }
+      byId('saveMessage').textContent = 'Saving…';
+      try {
+        const path = '/admin/' + currentTab + (editingId ? '/' + editingId : '');
+        await request(path, {
+          method:editingId ? 'PUT' : 'POST',
+          body:JSON.stringify(payload)
+        });
+        showTab(currentTab);
+        byId('dashboardMessage').textContent = 'Content saved successfully.';
+      } catch (error) {
+        byId('saveMessage').textContent = error.message;
+      }
+    });
+
+    boot();
+  </script>
+</body>
+</html>

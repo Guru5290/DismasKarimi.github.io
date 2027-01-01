@@ -1,0 +1,32 @@
+---
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import CalEmbed from '../../components/CalEmbed.astro';
+import { SITE_CONFIG } from '../../lib/site';
+import '../../style.css';
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Consultations — Dismas Karimi</title>
+  <meta name="description" content="Schedule an engineering consultation with Dismas Karimi." />
+  <link rel="canonical" href={SITE_CONFIG.domain + "/consultations/"} />
+  <meta name="author" content={SITE_CONFIG.name} />
+  <meta name="email" content={SITE_CONFIG.email} />
+  <link rel="icon" href="/dk.svg" />
+</head>
+<body>
+  <Header />
+  <main class="container">
+    <section class="page-intro">
+      <p class="eyebrow">Consultations</p>
+      <h1>Start with a conversation<span>.</span></h1>
+      <p>Use the calendar to request a focused discussion about a robotics, automation, manufacturing, product-development or data-driven engineering challenge.</p>
+    </section>
+    <CalEmbed />
+  </main>
+  <Footer />
+</body>
+</html>

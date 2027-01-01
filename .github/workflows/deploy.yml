@@ -1,0 +1,54 @@
+name: Build and deploy to Truehost
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: truehost-production
+  cancel-in-progress: false
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CPANEL_HOST: ${{ vars.CPANEL_HOST }}
+      CPANEL_HOME: ${{ vars.CPANEL_HOME }}
+      CPANEL_USERNAME: ${{ secrets.CPANEL_USERNAME }}
+      CPANEL_API_TOKEN: ${{ secrets.OPENAITRUEHOSTAPITOKEN }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install frontend dependencies
+        run: npm ci
+      - name: Build Astro frontend
+        run: npm run build
+      - name: Set up PHP and Composer
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: curl, fileinfo, mbstring, pdo, pdo_mysql
+          tools: composer:v2
+          coverage: none
+      - name: Validate PHP syntax
+        run: |
+          set -euo pipefail
+          find backend/api backend/bin -type f -name '*.php' -print0 | while IFS= read -r -d '' file; do php -l "$file"; done
+      - name: Install PHP production dependencies
+        working-directory: backend
+        run: composer update --no-dev --prefer-dist --optimize-autoloader --no-interaction
+      - name: Validate deployment configuration
+        run: |
+          set -euo pipefail
+          test -n "$CPANEL_API_TOKEN" || { echo "Missing OPENAITRUEHOSTAPITOKEN GitHub secret"; exit 1; }
+          test -n "$CPANEL_USERNAME" || { echo "Missing CPANEL_USERNAME GitHub secret"; exit 1; }
+          test -n "$CPANEL_HOST" || { echo "Missing CPANEL_HOST GitHub variable"; exit 1; }
+          test -n "$CPANEL_HOME" || { echo "Missing CPANEL_HOME GitHub variable"; exit 1; }
+      - name: Deploy through cPanel UAPI
+        run: bash scripts/deploy-cpanel.sh
