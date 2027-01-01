@@ -25,9 +25,10 @@ upload_tree() {
         -H "Authorization: cpanel $CPANEL_USERNAME:$CPANEL_API_TOKEN" \
         -F "dir=$remote_dir" -F "overwrite=1" -F "permissions=0644" \
         -F "file-0=@$file;filename=$(basename "$file")" "$API_BASE/Fileman/upload_files")"
-      if ! jq -e '.result.status == 1' >/dev/null <<<"$response"; then
-        errors="$(jq -c '.result.errors // .errors // .' <<<"$response")"
-        echo "Upload failed for $file to $remote_dir: $errors" >&2; return 1
+      if ! jq -e '(.status == 1 or .result.status == 1) and ((.data.failed // .result.data.failed // 0) == 0) and (((.data.uploads // .result.data.uploads // []) | all(.status == 1)))' >/dev/null <<<"$response"; then
+        errors="$(jq -c '{status, result_status: .result.status, errors: (.errors // .result.errors), data: (.data // .result.data), messages}' <<<"$response")"
+        echo "Upload failed for $file to $remote_dir: $errors" >&2
+        return 1
       fi
     done < <(find "$local_dir" -maxdepth 1 -type f -print0)
     echo "Processed $remote_dir"
