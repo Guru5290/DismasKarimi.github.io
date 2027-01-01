@@ -18,9 +18,17 @@ ensure_directory() {
     -X POST --data-urlencode "name=$name" --data-urlencode "path=$parent" \
     --data-urlencode "permissions=0755" "$API_BASE/Fileman/mkdir")"
   if jq -e '.result.status == 1' >/dev/null <<<"$response"; then return 0; fi
-  errors="$(jq -r '(.result.errors // []) | join(" ")' <<<"$response")"
+  errors="$(jq -r '
+    [.result.errors?, .errors?]
+    | map(if type == "array" then join(" ") elif . == null then empty else tostring end)
+    | join(" ")
+  ' <<<"$response")"
   if printf '%s' "$errors" | grep -Eqi 'already exists|file exists|directory exists'; then return 0; fi
-  echo "Could not create remote directory: $remote" >&2; printf '%s\n' "$errors" >&2; return 1
+  echo "Could not create remote directory: $remote" >&2
+  echo "cPanel UAPI response (credentials are not included):" >&2
+  jq -c '.' <<<"$response" >&2 || printf '%s\n' "$response" >&2
+  if [[ -n "$errors" ]]; then printf 'Reported error: %s\n' "$errors" >&2; fi
+  return 1
 }
 
 upload_tree() {
